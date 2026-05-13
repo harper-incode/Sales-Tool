@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incode Sales Assistant</title>
+  <!-- Rethink Sans (display) + DM Sans (body) — Incode 2026 brand fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Brand tokens (Incode 2026) ───────────────────── */
+    :root {
+      --black:      #000000;
+      --white:      #FFFFFF;
+      --off-white:  #FAFAFA;
+      --dark-gray:  #232323;
+      --mid-gray:   #666666;
+      --light-gray: #CCCCCC;
+      --mist-gray:  #EDEDED;
+      --blue:       #006AFF;
+
+      --font-display: 'Rethink Sans', 'Avenir Next', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body:    'DM Sans',      'Avenir Next', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --r-sm: 6px;
+      --r-md: 12px;
+      --r-lg: 16px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--off-white);
+      color: var(--black);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header — Core Gradient (approved, vertical) ───── */
+    .header {
+      background: linear-gradient(180deg, #000000 0%, #000000 60%, #006AFF 100%);
+      height: var(--header-h);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .logo { display: flex; align-items: center; gap: 14px; }
+    .logo-mark {
+      width: 38px; height: 38px;
+      border-radius: var(--r-sm);
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.15);
+    }
+    .logo-mark svg { width: 20px; height: 20px; }
+    .logo-name {
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+    .logo-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    .api-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.75);
+      padding: 8px 16px;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      font: 12px/1 var(--font-body);
+      display: flex; align-items: center; gap: 6px;
+      transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+    }
+    .api-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.35); color: var(--white); }
+
+    /* ── Settings panel ───────────────────────────────── */
+    .settings-panel {
+      background: var(--black);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 14px 28px;
+      display: none;
+    }
+    .settings-panel.open { display: block; }
+    .settings-row { display: flex; align-items: center; gap: 12px; max-width: 580px; }
+    .settings-lbl {
+      font-size: 11px; font-weight: 600;
+      color: rgba(255,255,255,0.45);
+      white-space: nowrap;
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .settings-panel input[type=password] {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.15);
+      color: var(--white);
+    }
+    .settings-panel input[type=password]::placeholder { color: rgba(255,255,255,0.25); }
+    .settings-panel input[type=password]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,106,255,0.2); }
+    .settings-hint { margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.3); }
+
+    /* ── App shell ────────────────────────────────────── */
+    .app-shell { display: flex; min-height: calc(100vh - var(--header-h)); }
+
+    /* ── Sidebar — Core Gradient (black → blue, vertical) ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      /* Approved Core Gradient: black 60% → blue 100%, vertical */
+      background: linear-gradient(180deg, #000000 0%, #000000 60%, #006AFF 100%);
+      border-right: none;
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+    .sb-head {
+      padding: 18px 16px 13px;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.35);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .sb-count {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.5);
+      font-size: 10px; font-weight: 600;
+      padding: 2px 8px; border-radius: var(--r-sm);
+    }
+    .sb-empty {
+      padding: 32px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      line-height: 1.65;
+    }
+    .sb-empty-icon { margin: 0 auto 12px; width: 28px; height: 28px; color: rgba(255,255,255,0.2); }
+
+    .sb-list { padding: 10px 10px; display: flex; flex-direction: column; gap: 5px; }
+
+    .sb-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      transition: background 200ms var(--ease), border-color 200ms var(--ease);
+    }
+    .sb-item:hover { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.2); }
+
+    .sb-item-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px 8px; gap: 6px; }
+    .sb-name {
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      cursor: pointer; flex: 1; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: color 200ms var(--ease);
+    }
+    .sb-name:hover { color: var(--blue); }
+
+    .sb-del {
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.2);
+      padding: 3px 5px; border-radius: var(--r-sm);
+      transition: color 200ms var(--ease), background 200ms var(--ease);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .sb-del:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+
+    .sb-assets { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .sb-asset-link {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11px; color: rgba(255,255,255,0.45);
+      cursor: pointer; padding: 5px 7px;
+      border-radius: var(--r-sm);
+      transition: color 200ms var(--ease), background 200ms var(--ease);
+      background: none; border: none; font-family: inherit; text-align: left; width: 100%;
+    }
+    .sb-asset-link:hover { color: var(--white); background: rgba(255,255,255,0.08); }
+    .sb-asset-icon { width: 12px; height: 12px; flex-shrink: 0; }
+
+    /* ── Content area ─────────────────────────────────── */
+    .content-area { flex: 1; min-width: 0; background: var(--off-white); }
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 28px 72px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--mist-gray);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      transition: box-shadow 250ms var(--ease), border-color 200ms var(--ease);
+    }
+    .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 8px 28px rgba(0,0,0,0.07); border-color: var(--light-gray); }
+
+    /* Card header — black with blue icon accent */
+    .card-head {
+      padding: 20px 24px 18px;
+      border-bottom: 1px solid var(--mist-gray);
+      display: flex; align-items: center; gap: 16px;
+      background: var(--black);
+    }
+    .card-icon {
+      width: 38px; height: 38px;
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,106,255,0.18);
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+    .card-icon svg { width: 19px; height: 19px; }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+    .card-desc { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 3px; }
+    .card-body { padding: 26px 24px; }
+
+    /* ── Form elements ────────────────────────────────── */
+    .lbl {
+      display: block;
+      font-size: 11px; font-weight: 600;
+      color: var(--mid-gray);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 7px;
+    }
+    .field { margin-bottom: 18px; }
+
+    textarea, input[type=text], input[type=password] {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--mist-gray);
+      border-radius: var(--r-sm);
+      color: var(--black);
+      font: 14px/1.65 var(--font-body);
+      padding: 11px 14px;
+      transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+      resize: vertical; outline: none;
+    }
+    textarea:focus, input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,106,255,0.1);
+    }
+    textarea::placeholder, input::placeholder { color: var(--light-gray); }
+    .email-ta { min-height: 160px; }
+    .notes-ta  { min-height: 90px; }
+
+    /* ── Granola panel ───────────────────────────────────── */
+    #granolaPanel { display:none; }
+
+    .granola-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .granola-header .lbl { margin: 0; }
+    .granola-search-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px;
+      background: var(--black); color: var(--white);
+      border: none; border-radius: var(--r-sm);
+      font: 500 11px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background 150ms var(--ease), opacity 150ms var(--ease);
+    }
+    .granola-search-btn:disabled { opacity: .38; cursor: not-allowed; }
+    .granola-search-btn:hover:not(:disabled) { background: var(--dark-gray); }
+
+    .granola-status {
+      font: 400 12px/1.4 var(--font-body);
+      color: var(--mid-gray);
+      margin-bottom: 8px;
+      min-height: 16px;
+    }
+    .granola-status.err { color: #cc4444; }
+
+    .meeting-list {
+      display: flex; flex-direction: column; gap: 6px;
+      margin-bottom: 12px;
+    }
+    .meeting-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px;
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), background 150ms var(--ease);
+    }
+    .meeting-item:hover { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,106,255,.08); }
+    .meeting-item.selected { border-color: var(--blue); background: rgba(0,106,255,.04); }
+    .meeting-item-icon {
+      flex-shrink: 0; margin-top: 1px;
+      color: var(--mid-gray);
+    }
+    .meeting-item.selected .meeting-item-icon { color: var(--blue); }
+    .meeting-meta { flex: 1; min-width: 0; }
+    .meeting-title { font: 500 13px/1.3 var(--font-body); color: var(--black); margin-bottom: 2px; }
+    .meeting-date  { font: 400 11px/1 var(--font-body); color: var(--mid-gray); margin-bottom: 4px; }
+    .meeting-preview { font: 400 11px/1.4 var(--font-body); color: var(--mid-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meeting-no-notes { font: 400 11px/1 var(--font-body); color: var(--light-gray); font-style: italic; }
+
+    .granola-divider {
+      display: flex; align-items: center; gap: 8px;
+      margin: 10px 0 8px;
+      font: 400 11px/1 var(--font-body); color: var(--light-gray); text-transform: uppercase; letter-spacing: .06em;
+    }
+    .granola-divider::before, .granola-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .spin-sm {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+    }
+
+    /* ── Buttons ──────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 20px;
+      border-radius: var(--r-md);
+      font: 500 13px/1 var(--font-body);
+      cursor: pointer; border: none; outline: none;
+      transition: background 200ms var(--ease), box-shadow 200ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
+    }
+    .btn:disabled { opacity: .38; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    .btn-primary {
+      background: var(--black); color: var(--white); font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--dark-gray);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+    }
+
+    .btn-blue {
+      background: var(--blue); color: var(--white); font-weight: 600;
+      padding: 12px 28px; font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background: #0057D9;
+      box-shadow: 0 2px 18px rgba(0,106,255,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--white); border: 1px solid var(--light-gray); color: var(--dark-gray);
+    }
+    .btn-ghost:hover { background: var(--off-white); border-color: var(--dark-gray); }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+    /* ── Action toggle buttons ────────────────────────── */
+    .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 20px; }
+    .act-btn {
+      background: var(--white);
+      border: 1.5px solid var(--mist-gray);
+      border-radius: var(--r-md);
+      padding: 14px 13px;
+      cursor: pointer;
+      font: 500 12px/1.35 var(--font-body);
+      color: var(--mid-gray);
+      transition: border-color 200ms var(--ease), background 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease);
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .act-btn:hover:not(:disabled) {
+      border-color: var(--dark-gray); color: var(--dark-gray); background: var(--off-white);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    /* Selected: black background — strong contrast, minimal blue */
+    .act-btn.on {
+      background: var(--black);
+      border-color: var(--black);
+      color: var(--white);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .act-btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+    .act-icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: var(--light-gray); }
+    .act-btn:hover:not(:disabled) .act-icon { color: var(--dark-gray); }
+    .act-btn.on .act-icon { color: var(--blue); }   /* blue icon on black bg — precise accent */
+    .act-lbl { flex: 1; line-height: 1.4; }
+    .soon-badge {
+      font-size: 10px; font-weight: 600;
+      background: var(--mist-gray); color: var(--mid-gray);
+      padding: 2px 6px; border-radius: var(--r-sm);
+      align-self: flex-start; margin-top: 1px;
+    }
+
+    /* ── Contacts row ─────────────────────────────────── */
+    .contacts-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* ── Run bar ──────────────────────────────────────── */
+    .run-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 20px; margin-top: 4px;
+      border-top: 1px solid var(--mist-gray);
+    }
+    .sel-count { font-size: 13px; color: var(--mid-gray); }
+    .sel-count strong { color: var(--blue); font-weight: 700; }
+
+    /* ── Results ──────────────────────────────────────── */
+    .results-area { margin-top: 24px; }
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--light-gray); font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 16px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--mist-gray); }
+
+    .result-card {
+      background: var(--white);
+      border: 1px solid var(--mist-gray);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: border-color 200ms var(--ease);
+    }
+    /* Blue left accent on completed cards */
+    .result-card.is-done { border-left: 3px solid var(--blue); }
+
+    .result-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--mist-gray);
+      background: var(--black);
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none;
+      transition: background 200ms var(--ease);
+    }
+    .result-head:hover { background: var(--dark-gray); }
+    .result-title-row { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; font-family: var(--font-display); color: var(--white); }
+    .result-title-row svg { color: rgba(255,255,255,0.5); }
+
+    .badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: var(--r-sm); font-family: var(--font-body); }
+    .badge-loading { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.5); }
+    .badge-done    { background: rgba(0,106,255,0.2); color: #6BA8FF; }
+    .badge-error   { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.45); }
+
+    .result-btns { display: flex; gap: 7px; align-items: center; }
+    /* Ghost buttons inside dark result-head */
+    .result-btns .btn-ghost {
+      background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.7);
+    }
+    .result-btns .btn-ghost:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.35); color: var(--white); }
+    .result-btns .btn-primary { background: var(--blue); }
+    .result-btns .btn-primary:hover { background: #0057D9; }
+
+    .result-body { padding: 22px 24px; font-size: 14px; line-height: 1.75; font-family: var(--font-body); }
+    .result-body.hidden { display: none; }
+
+    .result-body h1 { font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--black); margin: 0 0 14px; }
+    .result-body h2 { font-family: var(--font-display); font-size: 15px; font-weight: 500; letter-spacing: -0.02em; color: var(--black); margin: 22px 0 10px; padding-bottom: 7px; border-bottom: 2px solid var(--mist-gray); }
+    .result-body h3 { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--dark-gray); margin: 16px 0 7px; }
+    .result-body p  { margin: 0 0 11px; color: var(--dark-gray); }
+    .result-body ul, .result-body ol { margin: 0 0 11px 20px; }
+    .result-body li { margin-bottom: 5px; color: var(--dark-gray); }
+    .result-body strong { font-weight: 600; color: var(--black); }
+    .result-body em { color: var(--blue); font-style: normal; }
+    .result-body code { background: var(--off-white); padding: 2px 6px; border-radius: var(--r-sm); font-size: 12px; border: 1px solid var(--mist-gray); }
+    .result-body blockquote { border-left: 3px solid var(--blue); padding-left: 14px; color: var(--mid-gray); margin: 10px 0; }
+    .result-body hr { border: none; border-top: 1px solid var(--mist-gray); margin: 14px 0; }
+    .result-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .result-body th { background: var(--black); color: var(--white); padding: 9px 13px; text-align: left; border: 1px solid var(--mist-gray); font-family: var(--font-display); font-weight: 500; font-size: 12px; letter-spacing: -0.01em; }
+    .result-body td { padding: 8px 13px; border: 1px solid var(--mist-gray); color: var(--dark-gray); }
+    .result-body tr:nth-child(even) { background: var(--off-white); }
+
+    /* ── Email result ─────────────────────────────────── */
+    .email-out {
+      background: var(--off-white);
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--r-md);
+      padding: 20px 22px;
+      margin-top: 20px;
+      position: relative;
+    }
+    .email-out-lbl {
+      position: absolute; top: -10px; left: 16px;
+      background: var(--white); padding: 0 8px;
+      font-size: 10px; font-weight: 700; font-family: var(--font-body);
+      color: var(--blue); text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .email-out-text { font-size: 14px; line-height: 1.75; white-space: pre-wrap; color: var(--dark-gray); }
+    .email-out-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--mist-gray); }
+
+    /* ── Spinner ──────────────────────────────────────── */
+    .spin {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block; flex-shrink: 0;
+    }
+    /* Light spinner variant for white backgrounds */
+    .spin-dark {
+      border-color: var(--mist-gray);
+      border-top-color: var(--dark-gray);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--black); color: var(--white);
+      padding: 11px 20px; border-radius: var(--r-md);
+      font-size: 12px; font-weight: 500; font-family: var(--font-body);
+      transform: translateY(56px); opacity: 0;
+      transition: all 260ms var(--ease); z-index: 999; pointer-events: none;
+      border-left: 3px solid var(--blue);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.warn { border-left-color: var(--light-gray); }
+    #toast.err  { border-left-color: var(--light-gray); }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 900px) { .sidebar { width: 200px; } }
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .actions-grid { grid-template-columns: repeat(2,1fr); }
+      .contacts-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) { .actions-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- ── Inline SVG icon definitions (outlined, brand-compliant) ── -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+  </symbol>
+  <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+  </symbol>
+  <symbol id="ico-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+  </symbol>
+  <symbol id="ico-tools" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+  </symbol>
+  <symbol id="ico-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+  </symbol>
+  <symbol id="ico-barchart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+  </symbol>
+  <symbol id="ico-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+  </symbol>
+  <symbol id="ico-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+  </symbol>
+  <symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </symbol>
+  <symbol id="ico-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+  </symbol>
+  <symbol id="ico-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+  </symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+  </symbol>
+  <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+</svg>
+
+<!-- ── Header ──────────────────────────────────────────── -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#ico-bolt"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">Incode Sales Assistant</div>
+      <div class="logo-sub">AI-powered tools for your sales team</div>
+    </div>
+  </div>
+  <button class="api-btn" onclick="toggleSettings()">
+    <svg width="14" height="14"><use href="#ico-settings"/></svg>
+    API Settings
+  </button>
+</header>
+
+<!-- ── Settings ────────────────────────────────────────── -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-row">
+    <span class="settings-lbl">Anthropic API Key</span>
+    <input type="password" id="apiKey" placeholder="sk-ant-api03-…" style="flex:1" oninput="saveKey()" />
+    <button class="btn btn-ghost btn-sm" onclick="testConn()">Test</button>
+  </div>
+  <p class="settings-hint">Stored in your browser (localStorage). Never shared beyond the local server proxy.</p>
+</div>
+
+<!-- ── App shell ────────────────────────────────────────── -->
+<div class="app-shell">
+
+  <!-- ── Sidebar ──────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      Recent Companies
+      <span class="sb-count" id="sbCount">0</span>
+    </div>
+    <div id="sbBody">
+      <div class="sb-empty">
+        <div class="sb-empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><use href="#ico-building"/></svg>
+        </div>
+        Companies you run tools for will appear here for quick access.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Content ──────────────────────────────────────── -->
+  <div class="content-area">
+    <div class="main">
+
+      <!-- ══ E-MAIL ASSISTANCE ════════════════════════ -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">
+            <svg><use href="#ico-mail"/></svg>
+          </div>
+          <div>
+            <div class="card-title">E-mail Assistance</div>
+            <div class="card-desc">Instantly sharpen clarity, persuasiveness, and professionalism</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="lbl" for="emailIn">Your E-mail Draft</label>
+            <textarea class="email-ta" id="emailIn" placeholder="Paste or write your email here…"></textarea>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn btn-primary" id="cleanBtn" onclick="cleanEmail()">
+              <svg width="14" height="14"><use href="#ico-edit"/></svg>
+              E-Mail Clean Up
+            </button>
+            <button class="btn btn-ghost btn-sm" id="clearEmailBtn" style="display:none" onclick="clearEmail()">Clear</button>
+          </div>
+          <div id="emailOut" style="display:none">
+            <div class="email-out">
+              <div class="email-out-lbl">Improved Version</div>
+              <div class="email-out-text" id="emailOutText"></div>
+              <div class="email-out-actions">
+                <button class="btn btn-primary btn-sm" onclick="copyEmail()">
+                  <svg width="12" height="12"><use href="#ico-copy"/></svg>
+                  Copy to Clipboard
+                </button>
+                <button class="btn btn-ghost btn-sm" onclick="useAsNew()">Use as New Draft</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SALES TOOLS ══════════════════════════════ -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">
+            <svg><use href="#ico-tools"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Sales Tools</div>
+            <div class="card-desc">Select one or more tools, enter your prospect details, then run</div>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="field">
+            <label class="lbl" for="company">Company Name</label>
+            <input type="text" id="company" placeholder="e.g. First National Bank, HealthTech Co…" />
+          </div>
+
+          <div class="field">
+            <label class="lbl">Contacts (up to 3)</label>
+            <div class="contacts-row">
+              <input type="text" id="c1" placeholder="Name — Title" />
+              <input type="text" id="c2" placeholder="Name — Title" />
+              <input type="text" id="c3" placeholder="Name — Title" />
+            </div>
+          </div>
+
+          <div class="field" id="granolaPanel">
+            <div class="granola-header">
+              <label class="lbl">Granola Meeting Transcripts</label>
+              <button class="granola-search-btn" id="granolaSearchBtn" onclick="searchGranola()">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Search Granola
+              </button>
+            </div>
+            <div class="granola-status" id="granolaStatus">Enter a company name above, then click Search Granola to find recent meetings.</div>
+            <div class="meeting-list" id="meetingList"></div>
+            <div class="granola-divider" id="granolaDivider" style="display:none">or paste notes manually</div>
+            <textarea class="notes-ta" id="notes" placeholder="Transcript will auto-fill here when you select a meeting above, or paste your own notes…"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Select Actions <span style="color:var(--light-gray);text-transform:none;letter-spacing:0;font-weight:400">(multi-select)</span></label>
+            <div class="actions-grid">
+              <button class="act-btn" data-act="callprep" onclick="toggleAct(this)">
+                <svg class="act-icon"><use href="#ico-clipboard"/></svg>
+                <span class="act-lbl">Call Prep</span>
+              </button>
+              <button class="act-btn" data-act="presentation" disabled>
+                <svg class="act-icon"><use href="#ico-barchart"/></svg>
+                <span class="act-lbl">Presentation Setup</span>
+                <span class="soon-badge">Soon</span>
+              </button>
+              <button class="act-btn" data-act="demo" onclick="toggleAct(this)">
+                <svg class="act-icon"><use href="#ico-target"/></svg>
+                <span class="act-lbl">Demo Setup</span>
+              </button>
+              <button class="act-btn" data-act="onepager" onclick="toggleAct(this)">
+                <svg class="act-icon"><use href="#ico-file"/></svg>
+                <span class="act-lbl">Create One-Pager</span>
+              </button>
+              <button class="act-btn" data-act="postcall" onclick="toggleAct(this)">
+                <svg class="act-icon"><use href="#ico-edit"/></svg>
+                <span class="act-lbl">Post Call</span>
+              </button>
+              <button class="act-btn" data-act="proposal" onclick="toggleAct(this)">
+                <svg class="act-icon"><use href="#ico-briefcase"/></svg>
+                <span class="act-lbl">Proposal</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="run-bar">
+            <div class="sel-count"><strong id="selNum">0</strong> action<span id="selPlural">s</span> selected</div>
+            <button class="btn btn-blue" id="runBtn" disabled onclick="runAll()">Run Selected</button>
+          </div>
+
+          <div id="resultsWrap" style="display:none" class="results-area">
+            <div class="divider" style="margin-top:24px">Results</div>
+            <div id="resultsList"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Constants ──────────────────────────────────────────
+const HISTORY_KEY = 'isa_history';
+const MAX_HISTORY = 10;
+
+const ACT_META = {
+  callprep:  { icon: '#ico-clipboard', label: 'Call Prep' },
+  demo:      { icon: '#ico-target',    label: 'Demo Setup' },
+  onepager:  { icon: '#ico-file',      label: 'One-Pager' },
+  postcall:  { icon: '#ico-edit',      label: 'Post Call' },
+  proposal:  { icon: '#ico-briefcase', label: 'Proposal' }
+};
+
+const selected = new Set();
+let cachedEmail = '';
+
+// ── Boot ───────────────────────────────────────────────
+window.onload = () => {
+  const k = localStorage.getItem('isa_key');
+  if (k) document.getElementById('apiKey').value = k;
+  else document.getElementById('settingsPanel').classList.add('open');
+  renderSidebar();
+};
+
+// ── Settings ───────────────────────────────────────────
+function toggleSettings() {
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+function saveKey() {
+  const v = document.getElementById('apiKey').value.trim();
+  if (v) localStorage.setItem('isa_key', v);
+}
+async function testConn() {
+  try {
+    const r = await callApi('Say exactly: Connection OK', 'Ping');
+    toast('Connection verified');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+// ── API ────────────────────────────────────────────────
+async function callApi(system, userMessage) {
+  const key = document.getElementById('apiKey').value.trim() || localStorage.getItem('isa_key');
+  const body = { system, userMessage };
+  if (key) body.apiKey = key;
+  const res = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data.content;
+}
+
+// ── Email ──────────────────────────────────────────────
+async function cleanEmail() {
+  const text = document.getElementById('emailIn').value.trim();
+  if (!text) { toast('Please write or paste an email first.', 'warn'); return; }
+  const btn = document.getElementById('cleanBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin spin-dark"></span> Improving…';
+  document.getElementById('emailOut').style.display = 'none';
+  try {
+    const sys = 'You are an expert business writing coach. Rewrite emails to be clearer, more persuasive, more concise, and more professional. Return ONLY the improved email — no commentary.';
+    const msg = `Improve the following text so that it is:\n- Clearer\n- More Persuasive\n- More Concise\n- More Professional\n\nKeep the original meaning, but improve the quality of writing.\n\nEmail:\n${text}`;
+    cachedEmail = await callApi(sys, msg);
+    document.getElementById('emailOutText').textContent = cachedEmail;
+    document.getElementById('emailOut').style.display = 'block';
+    document.getElementById('clearEmailBtn').style.display = 'inline-flex';
+  } catch(e) { toast('Error: ' + e.message, 'err'); }
+  finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14"><use href="#ico-edit"/></svg> E-Mail Clean Up';
+  }
+}
+function clearEmail() {
+  document.getElementById('emailIn').value = '';
+  document.getElementById('emailOut').style.display = 'none';
+  document.getElementById('clearEmailBtn').style.display = 'none';
+  cachedEmail = '';
+}
+function copyEmail() {
+  navigator.clipboard.writeText(cachedEmail).then(() => toast('Copied to clipboard'));
+}
+function useAsNew() {
+  document.getElementById('emailIn').value = cachedEmail;
+  document.getElementById('emailOut').style.display = 'none';
+  cachedEmail = '';
+}
+
+// ── Action toggles ─────────────────────────────────────
+function toggleAct(btn) {
+  const act = btn.dataset.act;
+  if (selected.has(act)) { selected.delete(act); btn.classList.remove('on'); }
+  else                   { selected.add(act);    btn.classList.add('on'); }
+  refreshRunBar();
+  const panel = document.getElementById('granolaPanel');
+  if (selected.has('postcall')) {
+    panel.style.display = 'block';
+    // Auto-search if company name is already filled in
+    const company = document.getElementById('company').value.trim();
+    if (company) searchGranola();
+  } else {
+    panel.style.display = 'none';
+  }
+}
+function refreshRunBar() {
+  const n = selected.size;
+  document.getElementById('selNum').textContent = n;
+  document.getElementById('selPlural').textContent = n === 1 ? '' : 's';
+  document.getElementById('runBtn').disabled = n === 0;
+}
+
+// ── Granola transcript search ──────────────────────────
+let selectedMeetingId = null;
+
+async function searchGranola() {
+  const company = document.getElementById('company').value.trim();
+  const btn = document.getElementById('granolaSearchBtn');
+  const statusEl = document.getElementById('granolaStatus');
+  const listEl   = document.getElementById('meetingList');
+  const divider  = document.getElementById('granolaDivider');
+
+  if (!company) {
+    statusEl.className = 'granola-status err';
+    statusEl.textContent = 'Enter a company name first.';
+    return;
+  }
+
+  // Loading state
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin-sm"></span> Searching…';
+  statusEl.className = 'granola-status';
+  statusEl.textContent = `Searching Granola for "${company}" meetings…`;
+  listEl.innerHTML = '';
+  divider.style.display = 'none';
+
+  try {
+    const res = await fetch(`/api/granola/search?q=${encodeURIComponent(company)}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      statusEl.className = 'granola-status err';
+      statusEl.textContent = data.error || 'Granola search failed.';
+      return;
+    }
+
+    const meetings = data.meetings || [];
+    if (meetings.length === 0) {
+      statusEl.className = 'granola-status';
+      statusEl.textContent = `No Granola meetings found for "${company}". Paste notes manually below.`;
+      divider.style.display = 'flex';
+      return;
+    }
+
+    statusEl.className = 'granola-status';
+    statusEl.textContent = `${meetings.length} meeting${meetings.length !== 1 ? 's' : ''} found — click one to load its transcript.`;
+    divider.style.display = 'flex';
+
+    listEl.innerHTML = meetings.map(m => {
+      const d = new Date(m.date);
+      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const previewLine = m.hasNotes
+        ? `<div class="meeting-preview">${escHtml(m.preview)}…</div>`
+        : `<div class="meeting-no-notes">No notes available</div>`;
+      return `
+        <div class="meeting-item${!m.hasNotes ? ' no-notes' : ''}" id="mi_${m.id}" onclick="loadMeeting('${m.id}', this)">
+          <svg class="meeting-item-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <div class="meeting-meta">
+            <div class="meeting-title">${escHtml(m.title)}</div>
+            <div class="meeting-date">${dateStr}</div>
+            ${previewLine}
+          </div>
+        </div>`;
+    }).join('');
+
+  } catch (e) {
+    statusEl.className = 'granola-status err';
+    statusEl.textContent = 'Could not reach the server. Is it running?';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search Granola`;
+  }
+}
+
+async function loadMeeting(id, itemEl) {
+  if (selectedMeetingId === id) {
+    // Deselect
+    selectedMeetingId = null;
+    itemEl.classList.remove('selected');
+    document.getElementById('notes').value = '';
+    document.getElementById('granolaStatus').textContent = 'Meeting deselected. Select a meeting or paste notes below.';
+    return;
+  }
+
+  // Mark selected
+  document.querySelectorAll('.meeting-item').forEach(el => el.classList.remove('selected'));
+  itemEl.classList.add('selected');
+  selectedMeetingId = id;
+
+  const statusEl = document.getElementById('granolaStatus');
+  statusEl.className = 'granola-status';
+  statusEl.textContent = 'Loading transcript…';
+
+  try {
+    const res = await fetch(`/api/granola/document/${id}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      statusEl.className = 'granola-status err';
+      statusEl.textContent = data.error || 'Failed to load meeting.';
+      return;
+    }
+
+    const notes = data.notes || data.summary || '';
+    if (!notes.trim()) {
+      statusEl.className = 'granola-status';
+      statusEl.textContent = 'This meeting has no notes yet. Paste your own below.';
+      document.getElementById('notes').value = '';
+    } else {
+      document.getElementById('notes').value = notes;
+      statusEl.className = 'granola-status';
+      const d = new Date(data.date);
+      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      statusEl.innerHTML = `Transcript loaded from <strong>${escHtml(data.title)}</strong> (${dateStr}). Edit below if needed.`;
+      // Scroll notes into view
+      document.getElementById('notes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  } catch (e) {
+    statusEl.className = 'granola-status err';
+    statusEl.textContent = 'Could not load meeting. Check server connection.';
+  }
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Run ────────────────────────────────────────────────
+async function runAll() {
+  const company = document.getElementById('company').value.trim();
+  if (!company) { toast('Please enter a company name.', 'warn'); return; }
+  const contacts = ['c1','c2','c3'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
+  const notes = document.getElementById('notes').value.trim();
+  upsertCompany(company, contacts);
+  document.getElementById('resultsWrap').style.display = 'block';
+  document.getElementById('resultsList').innerHTML = '';
+  setTimeout(() => document.getElementById('resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  await Promise.all([...selected].map(act => runOne(act, company, contacts, notes)));
+}
+
+async function runOne(act, company, contacts, notes) {
+  const cfg = getConfig(act, company, contacts, notes);
+  const uid = `r_${act}_${Date.now()}`;
+  const el = document.createElement('div');
+  el.className = 'result-card'; el.id = uid;
+  el.innerHTML = `
+    <div class="result-head" onclick="collapseToggle('${uid}')">
+      <div class="result-title-row">
+        <svg width="14" height="14" style="color:var(--mid-gray)"><use href="${cfg.icon}"/></svg>
+        ${cfg.title}
+        <span class="badge badge-loading" id="${uid}_badge"><span class="spin"></span> Generating…</span>
+      </div>
+      <div id="${uid}_btns" style="display:flex;gap:7px"></div>
+    </div>
+    <div class="result-body" id="${uid}_body">
+      <div style="display:flex;align-items:center;gap:9px;color:var(--mid-gray);font-size:13px">
+        <span class="spin spin-dark"></span> Generating your ${cfg.title.toLowerCase()}…
+      </div>
+    </div>`;
+  document.getElementById('resultsList').appendChild(el);
+  try {
+    const text = await callApi(cfg.system, cfg.prompt);
+    const badge = document.getElementById(`${uid}_badge`);
+    badge.className = 'badge badge-done';
+    badge.innerHTML = `<svg width="10" height="10" style="vertical-align:-1px"><use href="#ico-check"/></svg> Done`;
+    document.getElementById(`${uid}_body`).innerHTML = mdToHtml(text);
+    el.classList.add('is-done');
+    const escaped = JSON.stringify(text);
+    const fname   = JSON.stringify(`${act}_${company.replace(/\s+/g,'_')}`);
+    document.getElementById(`${uid}_btns`).innerHTML = `
+      <button class="btn btn-ghost btn-sm" onclick="copyRes(event,${escaped})">
+        <svg width="11" height="11"><use href="#ico-copy"/></svg> Copy
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="dlHtml(event,${escaped},${fname})">
+        <svg width="11" height="11"><use href="#ico-download"/></svg> Download
+      </button>`;
+    saveAsset(company, act, text);
+  } catch(e) {
+    const badge = document.getElementById(`${uid}_badge`);
+    badge.className = 'badge badge-error';
+    badge.innerHTML = `<svg width="10" height="10" style="vertical-align:-1px"><use href="#ico-x"/></svg> Error`;
+    document.getElementById(`${uid}_body`).innerHTML = `<span style="color:var(--dark-gray)">${e.message}</span>`;
+  }
+}
+
+function collapseToggle(uid) {
+  document.getElementById(`${uid}_body`).classList.toggle('hidden');
+}
+
+// ── History ────────────────────────────────────────────
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; }
+}
+function saveHistory(list) { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); }
+
+function upsertCompany(name, contacts) {
+  let list = loadHistory();
+  const idx = list.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+  if (idx > -1) {
+    list[idx].contacts = contacts;
+    list[idx].lastUsed = Date.now();
+    const [item] = list.splice(idx, 1);
+    list.unshift(item);
+  } else {
+    list.unshift({ id: genId(), name, contacts, assets: [], lastUsed: Date.now() });
+  }
+  saveHistory(list.slice(0, MAX_HISTORY));
+  renderSidebar();
+}
+
+function saveAsset(companyName, act, content) {
+  const list = loadHistory();
+  const co = list.find(c => c.name.toLowerCase() === companyName.toLowerCase());
+  if (!co) return;
+  const asset = { act, icon: ACT_META[act].icon, label: ACT_META[act].label, content, ts: Date.now() };
+  const idx = co.assets.findIndex(a => a.act === act);
+  if (idx > -1) co.assets[idx] = asset; else co.assets.push(asset);
+  saveHistory(list);
+  renderSidebar();
+}
+
+function deleteCompany(id) {
+  saveHistory(loadHistory().filter(c => c.id !== id));
+  renderSidebar();
+}
+
+function selectCompany(id) {
+  const co = loadHistory().find(c => c.id === id);
+  if (!co) return;
+  document.getElementById('company').value = co.name;
+  ['c1','c2','c3'].forEach((inp, i) => { document.getElementById(inp).value = co.contacts[i] || ''; });
+  document.getElementById('company').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast(`Loaded: ${co.name}`);
+  // If Post Call is already selected, re-run Granola search for the new company
+  if (selected.has('postcall')) {
+    document.getElementById('meetingList').innerHTML = '';
+    document.getElementById('granolaDivider').style.display = 'none';
+    document.getElementById('notes').value = '';
+    selectedMeetingId = null;
+    searchGranola();
+  }
+}
+
+function renderSidebar() {
+  const list = loadHistory();
+  document.getElementById('sbCount').textContent = list.length;
+  const body = document.getElementById('sbBody');
+  if (!list.length) {
+    body.innerHTML = `<div class="sb-empty">
+      <div class="sb-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><use href="#ico-building"/></svg></div>
+      Companies you run tools for will appear here for quick access.
+    </div>`;
+    return;
+  }
+  body.innerHTML = `<div class="sb-list">${list.map(co => `
+    <div class="sb-item">
+      <div class="sb-item-head">
+        <span class="sb-name" onclick="selectCompany('${co.id}')" title="Load ${esc(co.name)}">${esc(co.name)}</span>
+        <button class="sb-del" onclick="deleteCompany('${co.id}')" title="Remove">
+          <svg width="13" height="13"><use href="#ico-x"/></svg>
+        </button>
+      </div>
+      ${co.assets.length ? `<div class="sb-assets">${co.assets.map(a => `
+        <button class="sb-asset-link" onclick="downloadSavedAsset('${co.id}','${a.act}')">
+          <svg class="sb-asset-icon"><use href="${a.icon}"/></svg>${esc(a.label)}
+        </button>`).join('')}
+      </div>` : ''}
+    </div>`).join('')}
+  </div>`;
+}
+
+function downloadSavedAsset(coId, act) {
+  const co = loadHistory().find(c => c.id === coId);
+  if (!co) return;
+  const asset = co.assets.find(a => a.act === act);
+  if (!asset) return;
+  buildAndDownload(asset.content, `${act}_${co.name.replace(/\s+/g,'_')}`);
+  toast(`Downloading ${asset.label}`);
+}
+
+// ── Configs ────────────────────────────────────────────
+function getConfig(act, company, contacts, notes) {
+  const ctxBlock = contacts.length
+    ? contacts.map((c,i) => `  Contact ${i+1}: ${c}`).join('\n')
+    : '  (No specific contacts provided)';
+  const ctx = `Company: ${company}\nKey Contacts:\n${ctxBlock}`;
+  const incodeBio = `Incode is an AI-powered identity verification and biometric authentication platform. Core products: Omni (end-to-end identity platform), Incode Smile (face-based authentication), Document Verification (IDs/passports/licenses), Liveness Detection (anti-spoofing), Age Verification, and KYC/AML compliance. Incode serves financial services, banking, fintech, healthcare, government, and enterprise clients globally.`;
+
+  const cfgs = {
+    callprep: {
+      icon: '#ico-clipboard', title: 'Call Prep',
+      system: `You are a senior enterprise sales strategist for Incode. ${incodeBio}\n\nFormat your output as a clear, professional pre-call document using Markdown with headers and bullets.`,
+      prompt: `Generate a comprehensive pre-call preparation document for this prospect:\n\n${ctx}\n\nInclude:\n1. **Company Overview** — industry, business model, size, relevant news\n2. **Contact Research** — each contact's likely priorities and pain points\n3. **Why Incode** — top 3 tailored value propositions\n4. **Discovery Questions** — 6 strategic questions to ask\n5. **Likely Pain Points** — identity, fraud, compliance, or UX challenges they face\n6. **Competitive Landscape** — likely alternatives in play and how to position Incode\n7. **Objection Handling** — 3 likely objections with concise responses\n8. **Suggested Agenda** — 30/45/60-minute call structure\n9. **Success Metrics** — what a great outcome looks like`
+    },
+    demo: {
+      icon: '#ico-target', title: 'Demo Setup',
+      system: `You are an expert sales engineer and demo specialist for Incode. ${incodeBio}\n\nFormat output as a detailed demo guide using Markdown.`,
+      prompt: `Create a personalized demo experience plan for:\n\n${ctx}\n\nInclude:\n1. **Opening Hook** — a compelling, company-specific opening statement\n2. **Discovery Check-In** — 2 questions to validate pain before diving in\n3. **Recommended Demo Flow** — step-by-step sequence tailored to their use case\n4. **Key "Wow" Moments** — 4 highlights specific to their industry\n5. **ROI Talking Points** — quantifiable business impact for their sector\n6. **Competitive Differentiation** — where to emphasize Incode's edge during the demo\n7. **Live Demo Script** — concise talking points for each key module\n8. **Close & Call to Action** — what to ask for at the end`
+    },
+    onepager: {
+      icon: '#ico-file', title: 'One-Pager',
+      system: `You are a world-class B2B marketing copywriter for Incode. ${incodeBio}\n\nWrite sharp, punchy copy tailored precisely to the prospect. Format output as Markdown.`,
+      prompt: `Write compelling one-pager content for:\n\n${ctx}\n\n1. **Headline** — punchy, company-specific value proposition (≤10 words)\n2. **Subheadline** — supporting statement (≤20 words)\n3. **The Challenge** — 2-3 sentences on their specific pain points\n4. **Our Solution** — how Incode directly addresses their needs\n5. **Key Benefits** — 4 bullet points with measurable outcomes\n6. **Why Incode** — 3 sharp differentiators vs. the market\n7. **Proof Points** — relevant stats, case study headlines, or customer logos to reference\n8. **Call to Action** — specific next step\n9. **Tagline** — short brand close`
+    },
+    postcall: {
+      icon: '#ico-edit', title: 'Post Call Summary',
+      system: `You are a senior sales strategist helping an Incode AE wrap up a call and move the deal forward. ${incodeBio}\n\nFormat output as a professional post-call package using Markdown.`,
+      prompt: `Generate a complete post-call package for a call with:\n\n${ctx}\n${notes ? `\nCall Notes / Context:\n${notes}\n` : ''}\nInclude:\n1. **Call Summary** — 4-5 bullet points covering key discussion themes\n2. **What We Learned** — prospect priorities, pain points, and objections raised\n3. **Deal Assessment** — buying stage, interest level, key decision-makers identified\n4. **Action Items** — table with Owner | Action | Due Date for both sides\n5. **Follow-up Email Draft** — a complete, ready-to-send email\n6. **Internal Notes** — CRM notes and team context (not for sharing)\n7. **Recommended Next Plays** — 2-3 concrete moves to advance the deal\n8. **Risk Flags** — any blockers or concerns to monitor`
+    },
+    proposal: {
+      icon: '#ico-briefcase', title: 'Proposal',
+      system: `You are an expert at writing persuasive commercial proposals for Incode. ${incodeBio}\n\nWrite professional, tailored proposal content using Markdown. Be specific — avoid generic filler.`,
+      prompt: `Generate a comprehensive proposal for:\n\n${ctx}\n\n1. **Executive Summary** — compelling 3-4 sentence overview\n2. **Understanding Your Needs** — paraphrase their challenges and goals\n3. **Proposed Solution** — specific Incode products recommended and why\n4. **Technical Overview** — how the solution works, integrations, architecture summary\n5. **Implementation Timeline** — phased rollout: onboarding → go-live → expansion\n6. **Business Value & ROI** — quantified benefits, cost savings, risk reduction\n7. **Why Incode** — 5 differentiators vs. alternatives\n8. **Pricing Framework** — recommended tier/modules (conceptual)\n9. **Customer References** — relevant case studies or logos to highlight\n10. **Next Steps** — clear call to action with timeline`
+    }
+  };
+  return cfgs[act];
+}
+
+// ── Markdown renderer ──────────────────────────────────
+function mdToHtml(md) {
+  let html = md
+    .replace(/```[\s\S]*?```/g, m => `<pre><code>${m.slice(3,-3).trim()}</code></pre>`)
+    .replace(/^#### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^### (.+)$/gm,  '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,   '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,    '<h1>$1</h1>')
+    .replace(/^---+$/gm, '<hr>')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g,     '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,         '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/^\|(.+)\|$/gm, row => '<tr>' + row.split('|').slice(1,-1).map(c=>`<td>${c.trim()}</td>`).join('') + '</tr>')
+    .replace(/^[\s]*[-*+] (.+)$/gm, '<li>$1</li>')
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+  html = html.replace(/(<tr>[\s\S]*?<\/tr>\n?)+/g, m => `<table>${m}</table>`);
+  const blockRe = /^(<h[1-6]|<ul|<ol|<li|<table|<tr|<pre|<blockquote|<hr)/;
+  html = html.split('\n').map(line => {
+    if (!line.trim()) return '';
+    if (blockRe.test(line.trim())) return line;
+    return `<p>${line}</p>`;
+  }).join('\n');
+  return html;
+}
+
+// ── Utilities ──────────────────────────────────────────
+function copyRes(e, text) {
+  e.stopPropagation();
+  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'));
+}
+function dlHtml(e, content, filename) { e.stopPropagation(); buildAndDownload(content, filename); }
+
+function buildAndDownload(content, filename) {
+  const wrap = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${filename}</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'DM Sans',system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 32px;line-height:1.7;color:#232323;background:#fff}
+  h1,h2,h3{font-family:'Rethink Sans',system-ui,sans-serif;letter-spacing:-0.02em;color:#000}
+  h1{font-size:32px;font-weight:500;margin:0 0 16px}
+  h2{font-size:20px;font-weight:500;margin:28px 0 10px;padding-bottom:8px;border-bottom:1px solid #ededed}
+  h3{font-size:16px;font-weight:500;margin:20px 0 8px}
+  p{margin:0 0 12px;color:#232323}
+  strong{font-weight:600;color:#000}
+  em{font-style:normal;color:#006AFF}
+  table{width:100%;border-collapse:collapse;margin:14px 0}
+  th{background:#fafafa;padding:9px 14px;text-align:left;border:1px solid #ededed;font-family:'Rethink Sans',sans-serif;font-weight:500;color:#000}
+  td{padding:8px 14px;border:1px solid #ededed;color:#232323}
+  tr:nth-child(even){background:#fafafa}
+  blockquote{border-left:3px solid #006AFF;padding-left:16px;color:#666;margin:12px 0}
+  ul,ol{margin:0 0 12px 20px}li{margin-bottom:5px;color:#232323}
+  hr{border:none;border-top:1px solid #ededed;margin:16px 0}
+  code{background:#fafafa;padding:2px 6px;border-radius:6px;font-size:13px;border:1px solid #ededed}
+</style></head><body>${mdToHtml(content)}</body></html>`;
+  const blob = new Blob([wrap], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename + '.html'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function genId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+let toastTimer;
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+</script>
+</body>
+</html>
